@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <title>Buscar</title>
+</head>
+<body>
+    <h2>Buscar Aluno por Matrícula</h2>
+
+    <input type="text" id="matricula" placeholder="Digite a matrícula">
+    <button onclick="procurarAluno()">Procurar</button>
+
+    <div id="resultado"></div>
+
+    <script>
+    function procurarAluno() {
+        const matricula = document.getElementById("matricula").value;
+        const html = document.getElementById("resultado");
+        
+        if (!matricula) {
+            html.innerHTML = "<p>Por favor, digite uma matrícula.</p>";
+            html.style.display = "block";
+            return;
+        }
+
+        const requisicao = new XMLHttpRequest();
+        requisicao.open("GET", "umaluno.php?matricula=" + matricula, true);
+
+        requisicao.onreadystatechange = function () {
+            if (this.readyState === 4) {
+                if (this.status === 200) {
+                    const resp = JSON.parse(this.responseText);
+                    
+                    if (resp.erro) {
+                        html.innerHTML = `<p style="color: red;">${resp.erro}</p>`;
+                    } else {
+                        html.innerHTML = `
+                            <h4>Aluno</h4>
+                            <p>Nome: ${resp.nome}</p>
+                            <p>Matrícula: ${resp.matricula}</p>
+                            <p>Email: ${resp.email}</p>
+                        `;
+                    }
+                } else {
+                    html.innerHTML = "<p style='color: red;'>Erro no servidor: " + this.status + "</p>";
+                }
+            }
+        };
+        requisicao.send();
+    }
+    </script>
+</body>
+</html>

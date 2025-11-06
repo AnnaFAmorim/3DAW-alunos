@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <title>Alterar</title>
+</head>
+<body>
+    <input type="text" id="busca_mat" placeholder="Digite a matrícula" required>
+    <button onclick="buscar()">Buscar</button>
+    <br><br>
+    
+    <div id="form_editar" style="display: none;">
+        <form>   
+            <input type="hidden" id="mat">  
+            <p>Matrícula: <span id="mat_display"></span></p>           
+            <input type="text" id="nome_novo" placeholder="Novo Nome" required><br><br>
+            <input type="email" id="email_novo" placeholder="Novo Email" required><br><br>
+            <button type="button" onclick="salvar()">Salvar</button>
+        </form>
+    </div>
+    <p id="status"></p>
+
+    <script>
+    function buscar() {
+        const matricula = document.getElementById("busca_mat").value;
+        const respo = document.getElementById("status");
+        respo.innerHTML = "";
+        
+        const req = new XMLHttpRequest();
+        req.open("GET", "buscarparaalterar.php?matricula=" + matricula);
+
+        req.onreadystatechange = function () {
+            if (this.readyState === 4) {
+                if (this.status === 200) {
+                    const resposta = JSON.parse(this.responseText);
+                    if (resposta.erro) {
+                        alert(resposta.erro);
+                    } else {
+                        document.getElementById("mat").value = resposta[0];
+                        document.getElementById("mat_display").innerText = resposta[0];
+                        document.getElementById("nome_novo").value = resposta[1];
+                        document.getElementById("email_novo").value = resposta[2];
+                        document.getElementById("form_editar").style.display = "block";
+                    }
+                } else {
+                    alert("Erro ao buscar: " + this.status);
+                }
+            }
+        };
+        req.send();
+    }
+    
+    function salvar() {
+        const respo = document.getElementById("status");
+        respo.innerHTML = "Salvando...";
+
+        const dados = {
+            matricula: document.getElementById("mat").value,
+            nome: document.getElementById("nome_novo").value,
+            email: document.getElementById("email_novo").value
+        };
+        const envio = JSON.stringify(dados);
+
+        const req = new XMLHttpRequest();
+        req.open("POST", "salvaraluno.php", true); 
+        req.setRequestHeader("Content-Type", "application/json");
+
+        req.onreadystatechange = function () {
+            if (this.readyState === 4) {
+                if (this.status === 200) {
+                    const resposta = JSON.parse(this.responseText);
+                    respo.innerHTML = resposta.mensagem;
+                    if(resposta.status === 'sucesso') {
+                        document.getElementById("form_editar").style.display = "none";
+                        document.getElementById("busca_mat").value = "";
+                    }
+                } else {
+                    respo.innerHTML = "Erro de comunicação: " + this.status;
+                }
+            }
+        };
+        req.send(envio);
+    }
+    </script>
+</body>
+</html>

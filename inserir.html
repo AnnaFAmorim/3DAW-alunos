@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <title>Inserir aluno</title>
+</head>
+<body>
+    <form>
+        <label for="matricula">Matrícula:</label><br>
+        <input type="text" id="matricula" required><br><br>   
+        <label for="nome">Nome:</label><br>
+        <input type="text" id="nome" size="50" required><br><br>
+        <label for="email">Email:</label><br>
+        <input type="text" id="email" size="50"><br><br>
+        <button type="button" onclick="inserirAluno()">Inserir Aluno</button>
+    </form>
+    <p id="status-msg"></p>
+
+    <script>
+    function inserirAluno() {
+        const statusMsg = document.getElementById("status-msg");
+        const dados = {
+            matricula: document.getElementById("matricula").value,
+            nome: document.getElementById("nome").value,
+            email: document.getElementById("email").value
+        };
+        const json = JSON.stringify(dados);
+
+        const xhttp = new XMLHttpRequest();
+        xhttp.open("POST", "inserir.php", true);
+        xhttp.setRequestHeader("Content-Type", "application/json");
+
+        xhttp.onreadystatechange = function() {
+            if (this.readyState == 4) {
+                if (this.status == 200) {
+                    const retorno = JSON.parse(this.responseText);
+                    statusMsg.innerHTML = retorno.mensagem;
+                    if(retorno.status === 'sucesso') {
+                        document.getElementById("matricula").value = "";
+                        document.getElementById("nome").value = "";
+                        document.getElementById("email").value = "";
+                    }
+                } else {
+                    statusMsg.innerHTML = "Erro de comunicação: " + this.status;
+                }
+            }
+        };
+        xhttp.send(json);
+    }
+    </script>
+</body>
+</html>

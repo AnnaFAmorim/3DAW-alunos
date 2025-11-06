@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <title>Deletar aluno</title>
+</head>
+<body>
+    <h2>Excluir Aluno por Matrícula</h2>
+    
+    <form>
+        <div>
+            Matricula:
+            <input type="number" id="matricula" placeholder="Digite a matrícula">
+        </div>
+        <br>
+        <button type="button" onclick="deletar()">Excluir Aluno</button>
+    </form>
+    <p id="msg-status"></p>
+
+    <script>
+    function deletar() {
+        const matricula = document.getElementById("matricula").value;
+        const status = document.getElementById("msg-status");
+
+        if (!matricula) {
+            status.innerHTML = "Por favor, digite uma matrícula.";
+            return;
+        }
+
+        if (!confirm('Tem certeza que quer excluir esse aluno? Matrícula: ' + matricula)) {
+            return;
+        }
+
+        const dados_envio = {
+            matricula: matricula
+        };
+        const envio = JSON.stringify(dados_envio);
+
+        const xmlhttp = new XMLHttpRequest();
+        
+        xmlhttp.open("POST", "deletar.php", true);
+        xmlhttp.setRequestHeader("Content-Type", "application/json");
+
+        xmlhttp.onreadystatechange = function() {
+            if (this.readyState == 4) {
+                if (this.status == 200) {
+                    const retorno_php = JSON.parse(this.responseText);
+                    status.innerHTML = retorno_php.mensagem;
+
+                    if (retorno_php.status === 'sucesso') {
+                        document.getElementById("matricula").value = "";
+                    }
+                } else {
+                    status.innerHTML = "Erro de comunicação: " + this.status;
+                }
+            }
+        };
+        
+        xmlhttp.send(envio);
+    }
+    </script>
+</body>
+</html>
